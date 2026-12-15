@@ -27,14 +27,26 @@ def repo_name_from_url(url: str) -> str:
 
 
 def clone_repo(url: str) -> Path:
-    """Repo-va repos_cache folder-la clone pannum. Already irundha reuse pannum."""
+    """Repo-va clone pannum. Already irundha latest changes-a pull panni update pannum."""
     CACHE_DIR.mkdir(exist_ok=True)
     dest = CACHE_DIR / repo_name_from_url(url)
+
     if dest.exists():
-        print(f"Already cloned: {dest}")
-        return dest
-    print(f"Cloning {url} ...")
-    Repo.clone_from(url, dest, depth=1)
+        print(f"Updating {dest} ...")
+        try:
+            repo = Repo(dest)
+            repo.git.fetch("origin", "--depth=1")
+            repo.git.reset("--hard", "FETCH_HEAD")
+        except Exception as e:
+            print(f"Update failed, using cached copy: {e}")
+    else:
+        print(f"Cloning {url} ...")
+        Repo.clone_from(url, dest, depth=1)
+
+    try:
+        print(f"Commit: {Repo(dest).head.commit.hexsha[:7]}")
+    except Exception:
+        pass
     return dest
 
 
@@ -83,6 +95,6 @@ if __name__ == "__main__":
     print(f"\nTotal files kept: {len(files)}")
     for lang, count in Counter(f["language"] for f in files).most_common():
         print(f"  {lang}: {count}")
-    print("\nFirst 50 files:")
-    for f in files[:50]:
+    print("\n All files:")
+    for f in files[:len(files)]:
         print(f"  {f['path']} ({f['size']} bytes)")
