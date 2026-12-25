@@ -3,4 +3,5 @@ __pycache__/
 .env
 chroma_db/
 repos_cache/
+embed_cache.db
 *.pyc

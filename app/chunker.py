@@ -1,4 +1,4 @@
-import ast
+﻿import ast
 
 from app.ingest import read_file
 
@@ -83,11 +83,11 @@ def definition_chunks(file_path, node, lines, prefix=""):
 
     # periya function (or methods illaadha class): line windows-a udai
     sub = line_chunks(file_path, "python", code)
-    for c in sub:
+    for n, c in enumerate(sub, 1):
         c["start_line"] += start - 1
         c["end_line"] += start - 1
         c["kind"] = kind
-        c["name"] = f"{name} ({c['name']})"
+        c["name"] = f"{name} (part {n})"
     return sub
 
 
@@ -104,10 +104,11 @@ def python_chunks(file_path, text):
             code = "\n".join(lines[start - 1:end])
             if len(code) > MAX_CHARS:
                 sub = line_chunks(file_path, "python", code)
-                for c in sub:
+                for n, c in enumerate(sub, 1):
                     c["start_line"] += start - 1
                     c["end_line"] += start - 1
                     c["kind"] = "module"
+                    c["name"] = f"module-level (part {n})"
                 chunks.extend(sub)
             elif code.strip():
                 chunks.append(make_chunk(
@@ -160,4 +161,12 @@ if __name__ == "__main__":
     sizes = [len(c["code"]) for c in chunks]
     print(f"Average chunk size: {sum(sizes) // len(sizes)} chars | Largest: {max(sizes)} chars")
 
-    
+    print("\nSample Python chunks:")
+    shown = 0
+    for c in chunks:
+        if c["language"] == "python" and c["kind"] in ("function", "class"):
+            print(f"\n[{c['kind']}] {c['name']}  ({c['file']}:{c['start_line']}-{c['end_line']})")
+            print("\n".join(c["code"].splitlines()[:4]))
+            shown += 1
+            if shown == 5:
+                break
