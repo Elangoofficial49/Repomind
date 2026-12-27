@@ -4,6 +4,7 @@ import sys
 from rank_bm25 import BM25Okapi
 
 from app.embed import embed_texts, get_collection
+from app.rerank import rerank
 
 
 
@@ -79,8 +80,17 @@ def hybrid_search(repo_name, question, k=5, pool=20, rrf_k=60):
     return [{**by_id[i], "rrf": scores[i]} for i in top]
 
 
-MODES = {"vector": vector_search, "bm25": bm25_search, "hybrid": hybrid_search}
+def vector_rerank_search(repo_name, question, k=5, pool=10):
+    """Imports-only chunks-a neekki, top pool candidates-a reranker-ku anuppum."""
+    cands = [h for h in vector_search(repo_name, question, k=pool + 10) if not is_noise(h)][:pool]
+    return rerank(question, cands, top_n=k)
 
+MODES = {
+    "vector_rerank": vector_rerank_search,
+    "bm25": bm25_search,
+    "hybrid": hybrid_search,
+    "vector_rerank": vector_rerank_search,
+}
 
 def show(h):
     score = ", ".join(f"{key} {h[key]:.3f}" for key in ("distance", "bm25", "rrf") if key in h)
