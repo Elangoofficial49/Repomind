@@ -1,4 +1,4 @@
-﻿import re
+import re
 import sys
 
 from rank_bm25 import BM25Okapi
@@ -86,7 +86,7 @@ def vector_rerank_search(repo_name, question, k=5, pool=10):
     return rerank(question, cands, top_n=k)
 
 MODES = {
-    "vector_rerank": vector_rerank_search,
+    "vector": vector_search,
     "bm25": bm25_search,
     "hybrid": hybrid_search,
     "vector_rerank": vector_rerank_search,

@@ -1,0 +1,17 @@
+[
+  {"question": "how is a one-time password generated and saved with an expiry time", "expected_files": ["backend/app/services/email_service.py"]},
+  {"question": "how is the entrepreneur's profile turned into text for the AI prompt", "expected_files": ["backend/app/services/gemini_service.py"]},
+  {"question": "how is data saved offline synced to the server", "expected_files": ["backend/app/api/v1/sync.py"]},
+  {"question": "how is the logged in user identified from the access token", "expected_files": ["backend/app/security/rbac.py"]},
+  {"question": "where is the connection to MongoDB set up", "expected_files": ["backend/app/core/mongodb.py"]},
+  {"question": "how does a user reset a forgotten password", "expected_files": ["backend/app/api/v1/auth.py"]},
+  {"question": "how does the app report whether the database is connected", "expected_files": ["backend/app/main.py"]},
+  {"question": "how is a QR code read from an uploaded image", "expected_files": ["backend/app/services/ocr_service.py"]},
+  {"question": "how is a single scheme fetched by its id", "expected_files": ["backend/app/api/v1/schemes.py"]},
+  {"question": "how is data saved or updated in MongoDB Atlas", "expected_files": ["backend/app/core/mongodb.py"]},
+  {"question": "how is the OTP entered by a user checked", "expected_files": ["backend/app/services/email_service.py"]},
+  {"question": "how can an admin add a new scheme", "expected_files": ["backend/app/api/v1/admin.py"]},
+  {"question": "how does the app collect a user's profile through a conversation", "expected_files": ["backend/app/api/v1/profile.py"]},
+  {"question": "how are schemes matched to a user's profile", "expected_files": ["backend/app/api/v1/matching.py"]},
+  {"question": "how does an admin see the recent security events", "expected_files": ["backend/app/api/v1/admin.py"]}
+]

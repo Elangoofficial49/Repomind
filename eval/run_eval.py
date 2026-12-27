@@ -48,4 +48,4 @@ def main(repo_name, path="eval/questions.json"):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], *sys.argv[2:3])
