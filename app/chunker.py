@@ -1,10 +1,10 @@
-﻿import ast
+import ast
 
 from app.ingest import read_file
 
-MAX_CHARS = 3000      # oru chunk-oda max size
+MAX_CHARS = 3000      # max size of one chunk
 WINDOW_LINES = 60     # fallback: max 60 lines
-OVERLAP_LINES = 10    # adutha chunk-oda 10 lines overlap
+OVERLAP_LINES = 10    # lines shared with the next chunk
 
 FUNC_TYPES = (ast.FunctionDef, ast.AsyncFunctionDef)
 DEF_TYPES = FUNC_TYPES + (ast.ClassDef,)
@@ -23,7 +23,7 @@ def make_chunk(file_path, language, kind, name, start_line, end_line, code):
 
 
 def line_chunks(file_path, language, text):
-    """Fallback: line windows, aana MAX_CHARS-ku mela pogaadhu."""
+    """Fallback: line windows that never exceed MAX_CHARS."""
     lines = text.splitlines()
     chunks = []
     i = 0
@@ -34,7 +34,7 @@ def line_chunks(file_path, language, text):
             size += len(lines[j]) + 1
             j += 1
 
-        if j == i:  # oru line thaane MAX_CHARS-ku mela
+        if j == i:  # a single line longer than MAX_CHARS
             line = lines[i]
             for k in range(0, len(line), MAX_CHARS):
                 chunks.append(make_chunk(
@@ -57,7 +57,7 @@ def line_chunks(file_path, language, text):
 
 
 def node_range(node):
-    """Decorator line-um serthu start line kandupidikkum."""
+    """Find the start line, including decorators."""
     decorators = getattr(node, "decorator_list", [])
     start = min([d.lineno for d in decorators] + [node.lineno])
     return start, node.end_lineno
@@ -72,7 +72,7 @@ def definition_chunks(file_path, node, lines, prefix=""):
     if len(code) <= MAX_CHARS:
         return [make_chunk(file_path, "python", kind, name, start, end, code)]
 
-    # periya class: ovvoru method-um thani chunk
+    # large class: one chunk per method
     if kind == "class":
         result = []
         for child in node.body:
@@ -81,7 +81,7 @@ def definition_chunks(file_path, node, lines, prefix=""):
         if result:
             return result
 
-    # periya function (or methods illaadha class): line windows-a udai
+    # large function (or class without methods): split into line windows
     sub = line_chunks(file_path, "python", code)
     for n, c in enumerate(sub, 1):
         c["start_line"] += start - 1
@@ -95,7 +95,7 @@ def python_chunks(file_path, text):
     tree = ast.parse(text)
     lines = text.splitlines()
     chunks = []
-    pending = []   # imports, constants maadhiri module-level code
+    pending = []   # module-level code (imports, constants)
 
     def flush():
         if pending:

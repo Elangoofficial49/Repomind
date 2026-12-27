@@ -17,7 +17,7 @@ _bm25_cache = {}
 
 
 def tokenize(text):
-    """camelCase and snake_case-a words-a udaikkum: detectPromptInjection -> detect prompt injection."""
+    """Split camelCase and snake_case into words: detectPromptInjection -> detect prompt injection."""
     text = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", text)
     return [t for t in re.findall(r"[a-z0-9]+", text.lower()) if t not in STOPWORDS]
 
@@ -58,7 +58,7 @@ def bm25_search(repo_name, question, k=5):
 
 
 def is_noise(hit):
-    """Import-only chunk maadhiri chinna module chunks-a skip pannum."""
+    """Skip tiny module chunks such as import-only chunks."""
     return hit["kind"] == "module" and len(hit["code"].strip()) < 200
 
 
@@ -81,7 +81,7 @@ def hybrid_search(repo_name, question, k=5, pool=20, rrf_k=60):
 
 
 def vector_rerank_search(repo_name, question, k=5, pool=10):
-    """Imports-only chunks-a neekki, top pool candidates-a reranker-ku anuppum."""
+    """Drop import-only chunks, then rerank the top candidates."""
     cands = [h for h in vector_search(repo_name, question, k=pool + 10) if not is_noise(h)][:pool]
     return rerank(question, cands, top_n=k)
 

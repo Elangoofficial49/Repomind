@@ -52,7 +52,7 @@ def main(source):
     zero = int((np.linalg.norm(vecs, axis=1) < 1e-6).sum())
     print(f"[{verdict(bad == 0 and zero == 0)}] Broken or all-zero vectors: {bad + zero}")
 
-    # Test 1: oru chunk-oda own vector-a kudutha, adhe chunk top-la varanum
+    # Test 1: querying with a chunk's own vector should return that chunk
     random.seed(3)
     sample = random.sample(range(len(ids)), min(30, len(ids)))
     ok = 0
@@ -62,14 +62,14 @@ def main(source):
             ok += 1
     print(f"[{verdict(ok == len(sample))}] Self-retrieval: {ok}/{len(sample)} chunks found themselves")
 
-    # Test 2: function peyar-a question-a maathi, vector search sariya kandupidikkudhaanu
+    # Test 2: turn function names into questions and check that vector search finds them
     cands = [m for m in metas
              if m["kind"] == "function" and "(part" not in m["name"]
              and not m["name"].split(".")[-1].startswith("_")]
     random.seed(5)
     picked = random.sample(cands, min(20, len(cands)))
     questions = [words(m["name"]) for m in picked]
-    print("\nQuestions embed aagudhu (konjam neram aagalaam) ...")
+    print("\nEmbedding the questions (this can take a while) ...")
     embed_texts(questions, "RETRIEVAL_QUERY")
 
     hits = 0
@@ -82,7 +82,7 @@ def main(source):
         print(f"  {'OK  ' if found else 'MISS'} '{q}' -> {m['file']} :: {m['name']}")
     rate = 100 * hits / len(picked) if picked else 0
     print(f"\n[{verdict(rate >= 80)}] Top-5 hit rate: {hits}/{len(picked)} ({rate:.0f}%)")
-    print("(Idhu easy test: function peyar embedding-kulla irukku. 80%-ku kammi-na embeddings-la prachanai.)")
+    print("(This is an easy test: the function name is part of the embedded text. Below 80% means a problem with the embeddings.)")
 
 
 if __name__ == "__main__":

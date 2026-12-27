@@ -77,7 +77,7 @@ def _ask_gemini(question, hits):
             msg = str(e)
             if "404" in msg or "NOT_FOUND" in msg:
                 raise RuntimeError(
-                    f"Model '{RERANK_MODEL}' kedaikkala. Step 1 command-la current peyar-a paathu maathunga."
+                    f"Model '{RERANK_MODEL}' was not found. Check the current model names in your account."
                 ) from e
             wait = 5 * (2 ** attempt)
             print(f"  Rerank error ({msg[:80]}). Retry in {wait}s ...", file=sys.stderr, flush=True)
@@ -105,7 +105,7 @@ def rerank(question, hits, top_n=5):
     con.close()
 
     seen, final = set(), []
-    for i in order + list(range(len(hits))):   # Gemini sollaadhadhu original order-la kadaisila
+    for i in order + list(range(len(hits))):   # anything Gemini did not return goes last, in the original order
         if i not in seen:
             seen.add(i)
             final.append(hits[i])

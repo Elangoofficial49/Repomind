@@ -19,9 +19,9 @@ load_dotenv()
 EMBED_MODEL = "gemini-embedding-001"
 DB_DIR = "chroma_db"
 CACHE_DB = "embed_cache.db"
-EMBED_BATCH = 10      # oru API call-ku 10 chunks
-PAUSE_SECONDS = 6   # ovvoru call-ku apram wait
-ADD_BATCH = 500       # Chroma-ku oru thadava 500
+EMBED_BATCH = 10      # chunks per API call
+PAUSE_SECONDS = 6   # pause after each call
+ADD_BATCH = 500       # chunks per Chroma add
 
 _client = None
 
@@ -45,7 +45,7 @@ def _key(text, task_type):
 
 
 def embed_texts(texts, task_type):
-    """Texts-a vectors-a maathum. Embed aanadhai disk-la save pannum, retry pannum."""
+    """Turn texts into vectors. Embeddings are cached on disk and failures are retried."""
     client = get_client()
     con = _cache_con()
     keys = [_key(t, task_type) for t in texts]
@@ -107,7 +107,7 @@ def get_collection(repo_name, reset=False):
 
 
 def chunk_to_text(c):
-    """Embedding-ku anuppura text: file + name + code (retrieval nalla aagum)."""
+    """Text that is embedded: file + name + code (improves retrieval)."""
     return f"File: {c['file']}\n{c['kind']}: {c['name']}\n\n{c['code']}"
 
 

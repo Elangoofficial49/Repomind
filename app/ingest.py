@@ -18,7 +18,7 @@ LANGUAGES = {
     ".json": "json", ".yaml": "yaml", ".yml": "yaml", ".sql": "sql",
 }
 
-MAX_FILE_BYTES = 200_000  # periya generated files skip panna
+MAX_FILE_BYTES = 200_000  # skip very large generated files
 
 
 def repo_name_from_url(url: str) -> str:
@@ -27,7 +27,7 @@ def repo_name_from_url(url: str) -> str:
 
 
 def clone_repo(url: str) -> Path:
-    """Repo-va clone pannum. Already irundha latest changes-a pull panni update pannum."""
+    """Clone the repo, or update the cached copy if it already exists."""
     CACHE_DIR.mkdir(exist_ok=True)
     dest = CACHE_DIR / repo_name_from_url(url)
 
@@ -56,10 +56,10 @@ def is_binary(path: Path) -> bool:
 
 
 def list_code_files(repo_path: Path) -> list[dict]:
-    """Useful code/text files mattum return pannum."""
+    """Return only the useful code and text files."""
     files = []
     for root, dirs, names in os.walk(repo_path):
-        dirs[:] = [d for d in dirs if d not in IGNORED_DIRS]  # ignored folders ulla pogaadhu
+        dirs[:] = [d for d in dirs if d not in IGNORED_DIRS]  # do not descend into ignored folders
         for name in names:
             if name in IGNORED_FILES:
                 continue

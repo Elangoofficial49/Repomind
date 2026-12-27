@@ -63,7 +63,7 @@ def main(source):
     for count, path in sorted(worst, reverse=True)[:5]:
         print(f"      {count} uncovered lines in {path}")
 
-    print("\nManual spot check (VS Code-la Ctrl+G vechu line numbers paaru):")
+    print("\nManual spot check (use Ctrl+G in VS Code to verify the line numbers):")
     random.seed(7)
     for c in random.sample(chunks, min(3, len(chunks))):
         first = c["code"].splitlines()[0] if c["code"].strip() else ""
