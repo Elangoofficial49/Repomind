@@ -111,6 +111,22 @@ def chunk_to_text(c):
     return f"File: {c['file']}\n{c['kind']}: {c['name']}\n\n{c['code']}"
 
 
+SKIP_LANGUAGES = {"json"}   # data files (translations, lock files) are noise for code questions
+MIN_LOOSE_CHARS = 80        # tiny module/line chunks carry almost no meaning
+
+
+def indexable_chunks(chunks):
+    """Decide which chunks go into the index. Used by indexing and by the check scripts."""
+    kept = []
+    for c in chunks:
+        if c["language"] in SKIP_LANGUAGES:
+            continue
+        if c["kind"] in ("module", "lines") and len(c["code"].strip()) < MIN_LOOSE_CHARS:
+            continue
+        kept.append(c)
+    return kept
+
+
 def index_chunks(repo_name, chunks):
     col = get_collection(repo_name, reset=True)
     texts = [chunk_to_text(c) for c in chunks]
@@ -144,8 +160,6 @@ if __name__ == "__main__":
     source = sys.argv[1]
     repo_path = clone_repo(source)
     name = Path(source).resolve().name if Path(source).is_dir() else repo_name_from_url(source)
-    chunks = chunk_repo(repo_path, list_code_files(repo_path))
-    SKIP_LANGS = {"markdown", "json", "yaml"}
-    chunks = [c for c in chunks if c["language"] not in SKIP_LANGS and len(c["code"].strip()) >= 80]
+    chunks = indexable_chunks(chunk_repo(repo_path, list_code_files(repo_path)))
     print(f"Repo name: {name} | Chunks: {len(chunks)}")
     index_chunks(name, chunks)

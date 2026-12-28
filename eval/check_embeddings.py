@@ -7,7 +7,7 @@ import sys
 import numpy as np
 
 from app.chunker import chunk_repo
-from app.embed import embed_texts, get_collection
+from app.embed import embed_texts, get_collection, indexable_chunks
 from app.ingest import clone_repo, list_code_files, repo_name_from_url
 from app.search import vector_search
 
@@ -27,7 +27,7 @@ def main(source):
     repo = clone_repo(source)
     name = repo_name_from_url(source)
     # Match app.embed: only these chunks are sent to Chroma.
-    chunks = chunk_repo(repo, list_code_files(repo))
+    chunks = indexable_chunks(chunk_repo(repo, list_code_files(repo)))
     skip_languages = {"markdown", "json", "yaml"}
     chunks = [c for c in chunks if c["language"] not in skip_languages and len(c["code"].strip()) >= 80]
     col = get_collection(name)

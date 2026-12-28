@@ -63,6 +63,41 @@ def node_range(node):
     return start, node.end_lineno
 
 
+def gap_chunks(file_path, lines, start, end, method_chunks, name):
+    """Chunks for class-level code (constants, comments) that is not inside any method."""
+    covered = set()
+    for c in method_chunks:
+        covered.update(range(c["start_line"], c["end_line"] + 1))
+
+    runs, run = [], []
+    for n in range(start, end + 1):
+        if n in covered:
+            if run:
+                runs.append(run)
+                run = []
+        else:
+            run.append(n)
+    if run:
+        runs.append(run)
+
+    chunks = []
+    for run in runs:
+        s, e = run[0], run[-1]
+        code = "\n".join(lines[s - 1:e])
+        if not code.strip():
+            continue
+        if len(code) <= MAX_CHARS:
+            chunks.append(make_chunk(file_path, "python", "class", f"{name} (class-level)", s, e, code))
+            continue
+        for n, c in enumerate(line_chunks(file_path, "python", code), 1):
+            c["start_line"] += s - 1
+            c["end_line"] += s - 1
+            c["kind"] = "class"
+            c["name"] = f"{name} (class-level part {n})"
+            chunks.append(c)
+    return chunks
+
+
 def definition_chunks(file_path, node, lines, prefix=""):
     name = prefix + node.name
     kind = "class" if isinstance(node, ast.ClassDef) else "function"
@@ -79,6 +114,7 @@ def definition_chunks(file_path, node, lines, prefix=""):
             if isinstance(child, FUNC_TYPES):
                 result.extend(definition_chunks(file_path, child, lines, prefix=name + "."))
         if result:
+            result.extend(gap_chunks(file_path, lines, start, end, result, name))
             return result
 
     # large function (or class without methods): split into line windows
